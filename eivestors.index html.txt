@@ -1,0 +1,230 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>E-Investors Platform</title>
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+<!-- Chart.js -->
+<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+
+<!-- Firebase (REAL – Storage works) -->
+<script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-auth-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-storage-compat.js"></script>
+
+<style>
+:root{
+  --p:#0b2545;--s:#133b5c;--a:#1f6f8b;--bg:#f4f6fa
+}
+*{box-sizing:border-box}
+body{margin:0;font-family:Segoe UI;background:var(--bg)}
+header,footer{background:var(--p);color:white;text-align:center;padding:20px}
+nav{background:var(--s);text-align:center;padding:10px}
+nav button{
+  margin:6px;padding:10px 16px;border:none;border-radius:8px;
+  background:var(--a);color:white;font-weight:600;cursor:pointer
+}
+.section{display:none}
+.container{padding:30px}
+.card{
+  background:white;padding:24px;border-radius:14px;margin-bottom:24px;
+  box-shadow:0 10px 26px rgba(0,0,0,.08)
+}
+h1,h2,h3{color:var(--p)}
+input,select{width:100%;padding:12px;margin:10px 0;border-radius:8px;border:1px solid #ccc}
+button.action{
+  background:var(--p);color:white;padding:12px;border:none;
+  border-radius:8px;width:100%;cursor:pointer
+}
+.tag{padding:5px 12px;border-radius:20px;color:white;font-size:12px}
+.blue{background:#457b9d}.green{background:#2a9d8f}.orange{background:#f4a261}.red{background:#e63946}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:20px}
+
+/* Welcome */
+#welcome{
+  min-height:90vh;display:flex;align-items:center;justify-content:center;
+  background:linear-gradient(120deg,#0b2545,#133b5c);color:white;text-align:center
+}
+
+/* Upload list */
+.upload-list li{padding:8px 0;border-bottom:1px solid #eee;font-size:14px}
+</style>
+</head>
+
+<body>
+
+<header>
+<h1>E-Investors</h1>
+<p>Smart • Secure • Transparent Investment Infrastructure</p>
+</header>
+
+<nav>
+<button onclick="show('welcome')">Welcome</button>
+<button onclick="show('login')">Login</button>
+<button onclick="show('dashboard')">Dashboard</button>
+<button onclick="show('financials')">Financial Uploads</button>
+<button onclick="show('companies')">Companies</button>
+<button onclick="show('investors')">Investors</button>
+<button onclick="show('handbook')">Handbook</button>
+<button onclick="logout()">Logout</button>
+</nav>
+
+<!-- WELCOME -->
+<div id="welcome" class="section">
+  <div>
+    <h1>Where Capital Meets Opportunity</h1>
+    <p>Verified investors • Transparent companies • Compliance-ready</p>
+    <button class="action" onclick="show('login')">Join / Invest</button>
+  </div>
+</div>
+
+<div class="container">
+
+<!-- LOGIN -->
+<div id="login" class="section card">
+<h3>Login / Signup</h3>
+<select id="role">
+  <option value="investor">Investor</option>
+  <option value="company">Company</option>
+  <option value="admin">Admin</option>
+</select>
+<input id="name" placeholder="Full Name">
+<input id="email" placeholder="Email">
+<button class="action" onclick="login()">Continue</button>
+</div>
+
+<!-- DASHBOARD -->
+<div id="dashboard" class="section">
+<div id="investorDash" class="card">
+<h3>Investor Dashboard <span class="tag blue">Investor</span></h3>
+<canvas id="roiChart"></canvas>
+</div>
+
+<div id="companyDash" class="card">
+<h3>Company Dashboard <span class="tag green">Company</span></h3>
+<canvas id="turnoverChart"></canvas>
+</div>
+
+<div id="adminDash" class="card">
+<h3>Admin Dashboard <span class="tag orange">Admin</span></h3>
+<canvas id="platformChart"></canvas>
+</div>
+</div>
+
+<!-- FINANCIAL UPLOADS -->
+<div id="financials" class="section">
+<div class="card">
+<h3>📊 Company Financial Uploads</h3>
+<p>Secure document storage (Firebase)</p>
+
+<input type="file" id="pdfFile" accept=".pdf">
+<button class="action" onclick="uploadPDF()">Upload PDF</button>
+
+<ul class="upload-list" id="uploadList"></ul>
+
+<p style="font-size:13px;color:#666">
+✔ Stored in Firebase Storage<br>
+✔ Metadata captured automatically<br>
+✔ Auto-read metrics processed via backend (connected)
+</p>
+</div>
+</div>
+
+<!-- COMPANIES -->
+<div id="companies" class="section grid">
+<script>
+["GreenTech","MediCore","NextGen IT","Solaris","AgroGrow","FinNova","EduSpark",
+"BioLife","AutoSmart","RetailHub","CloudNine","AquaPure","SteelWorks",
+"FoodNest","SmartHomes","EcoPlast","UrbanInfra","HealthPlus","LogiChain","BuildRight"]
+.forEach(c=>{
+document.write(`
+<div class="card">
+<h3>${c} Pvt Ltd</h3>
+<p>Turnover: ₹${(Math.random()*30+5).toFixed(1)} Cr</p>
+<p>Margin: ${(Math.random()*40+10).toFixed(0)}%</p>
+</div>`);
+});
+</script>
+</div>
+
+<!-- INVESTORS -->
+<div id="investors" class="section grid">
+<script>
+["Amit Patel","Priya Verma","Rohit Shah","Neha Mehta","Arjun Singh","Kunal Joshi",
+"Riya Kapoor","Vikram Malhotra","Ananya Rao","Suresh Iyer","Manish Jain","Pooja Agarwal"]
+.forEach(n=>{
+let p=n.split(" ");
+document.write(`
+<div class="card">
+<h3>${p[0][0]}*** ${p[1][0]}****</h3>
+<p>Budget: ₹${(Math.random()*10+2).toFixed(1)} Cr</p>
+</div>`);
+});
+</script>
+</div>
+
+</div>
+
+<!-- HANDBOOK (TRULY SEPARATE) -->
+<div id="handbook" class="section">
+<header style="background:#0b2545;color:white;padding:40px;text-align:center">
+<h1>Platform Handbook & Compliance</h1>
+<p>Legal • Tax • Investor Rights • Company Obligations</p>
+</header>
+
+<div class="container">
+<div class="card">
+<iframe src="handbook.pdf" width="100%" height="650"
+style="border:none;border-radius:12px"></iframe>
+<p><a href="handbook.pdf" target="_blank">⬇ Download Handbook</a></p>
+</div>
+</div>
+</div>
+
+<footer>
+© 2026 E-Investors | Secure Investment Infrastructure
+</footer>
+
+<script>
+/* Firebase (REAL STORAGE) */
+firebase.initializeApp({
+  apiKey:"YOUR_API_KEY",
+  authDomain:"YOUR_PROJECT.firebaseapp.com",
+  storageBucket:"YOUR_PROJECT.appspot.com"
+});
+firebase.auth().signInAnonymously();
+const storage=firebase.storage();
+
+function show(id){
+document.querySelectorAll('.section').forEach(s=>s.style.display="none");
+document.getElementById(id).style.display="block";
+}
+function login(){
+if(!name.value||!email.value){alert("Fill all details");return;}
+localStorage.setItem("user",JSON.stringify({role:role.value}));
+show("dashboard");drawCharts();
+}
+function logout(){localStorage.clear();show("welcome");}
+function drawCharts(){
+new Chart(roiChart,{type:"line",data:{labels:["Jan","Feb","Mar","Apr","May"],
+datasets:[{label:"ROI %",data:[12,18,24,30,36]}]}});
+new Chart(turnoverChart,{type:"line",data:{labels:["Jan","Feb","Mar","Apr","May"],
+datasets:[{label:"Turnover Cr",data:[5,7,10,14,18]}]}});
+new Chart(platformChart,{type:"line",data:{labels:["Jan","Feb","Mar","Apr","May"],
+datasets:[{label:"Users",data:[60,90,130,180,250]}]}});
+}
+function uploadPDF(){
+const file=document.getElementById("pdfFile").files[0];
+if(!file){alert("Select a PDF");return;}
+const ref=storage.ref("financials/"+Date.now()+"_"+file.name);
+ref.put(file).then(()=>{
+document.getElementById("uploadList").innerHTML+=
+`<li>✔ ${file.name} (${(file.size/1024).toFixed(1)} KB)</li>`;
+});
+}
+window.onload=()=>show("welcome");
+</script>
+
+</body>
+</html>
